@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172c23">
+  <title>PawNest ? Monitor</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192c23;
+      --muted: #526458;
+      --green: #235742;
+      --dark: #172c23;
+      --warm: #f4f2e9;
+      --line: #dce1d6;
+      --paper: #fffef9;
+      --sage: #e2eddb;
+      --lime: #d8ecae;
+      --amber: #f7e9bf;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--warm);
+      color: var(--ink)
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    button,
+    input {
+      font: inherit
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: .65
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #438867;
+      outline-offset: 3px
+    }
+
+    .wrap {
+      width: min(1100px, calc(100% - 40px));
+      margin: auto
+    }
+
+    .top {
+      background: var(--dark);
+      color: #fffef7
+    }
+
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -.045em
+    }
+
+    .mark {
+      width: 37px;
+      height: 37px;
+      background: var(--lime);
+      color: var(--dark);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, serif;
+      font-size: 1.42rem
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .button {
+      border: 0;
+      background: var(--lime);
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--dark);
+      font-weight: 700
+    }
+
+    .ghost {
+      color: inherit;
+      background: transparent;
+      border: 1px solid #63796d
+    }
+
+    .button:hover {
+      filter: brightness(.96)
+    }
+
+    .intro {
+      padding: 45px 0 29px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 14px;
+      flex-wrap: wrap
+    }
+
+    .intro h1 {
+      font-family: Georgia, serif;
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      letter-spacing: -.065em;
+      font-weight: 500;
+      line-height: 1
+    }
+
+    .intro p {
+      margin: 12px 0 0;
+      color: var(--muted)
+    }
+
+    .connection-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .refresh-readings {
+      border: 1px solid #b5c2b6;
+      background: var(--paper);
+      font-size: .82rem
+    }
+
+    .status,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: .82rem;
+      font-weight: 700;
+      background: var(--sage);
+      color: #234d39
+    }
+
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor
+    }
+
+    .status[data-tone=warn] {
+      background: var(--amber);
+      color: #665018
+    }
+
+    .status[data-tone=quiet],
+    .pill[data-tone=quiet] {
+      background: #edf0e8;
+      color: #536056
+    }
+
+    .primary,
+    .details {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: var(--paper);
+      padding: 22px
+    }
+
+    .card h2,
+    .card h3 {
+      margin: 0;
+      font-size: .91rem;
+      font-weight: 690;
+      color: var(--muted)
+    }
+
+    .reading {
+      margin: 12px 0 2px;
+      font-size: clamp(1.9rem, 5.5vw, 3.4rem);
+      letter-spacing: -.065em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums
+    }
+
+    .unit {
+      font-size: .92rem;
+      letter-spacing: 0;
+      color: var(--muted);
+      margin-left: 6px;
+      font-weight: 600
+    }
+
+    .bed {
+      background: #e7eedb
+    }
+
+    .bed .reading {
+      font-size: clamp(1.62rem, 4vw, 2.8rem);
+      line-height: 1.18
+    }
+
+    .bed .weight {
+      margin: 10px 0 0;
+      color: #405748;
+      font-variant-numeric: tabular-nums
+    }
+
+    .lower {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 15px;
+      margin: 15px 0
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px
+    }
+
+    .panel-title h2 {
+      font-size: 1rem;
+      color: var(--ink)
+    }
+
+    .panel-title span {
+      color: var(--muted);
+      font-size: .79rem
+    }
+
+    .chart {
+      display: block;
+      width: 100%;
+      height: 150px
+    }
+
+    .actuators dl {
+      margin: 11px 0 0
+    }
+
+    .actuators dl>div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .actuators dd {
+      margin: 0
+    }
+
+    .actuators dt {
+      font-weight: 650
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      margin-top: 13px
+    }
+
+    .control {
+      display: grid;
+      gap: 5px
+    }
+
+    .control-label {
+      font-size: .78rem;
+      color: var(--muted);
+      font-weight: 650
+    }
+
+    .control-buttons {
+      display: flex;
+      gap: 6px
+    }
+
+    .control-buttons button {
+      border: 1px solid #c7d4c6;
+      background: #f6f8f1;
+      color: var(--dark);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: .8rem
+    }
+
+    .control-buttons button[aria-pressed=true] {
+      background: var(--green);
+      border-color: var(--green);
+      color: white
+    }
+
+    .control-buttons button:disabled {
+      cursor: default;
+      opacity: .55
+    }
+
+    .control-note {
+      font-size: .78rem;
+      line-height: 1.45;
+      color: var(--muted);
+      margin: 11px 0 0
+    }
+
+    .details .card {
+      padding: 16px 22px
+    }
+
+    .details p {
+      margin: 8px 0 0;
+      font-size: 1.38rem;
+      font-variant-numeric: tabular-nums
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: .81rem;
+      padding: 18px 0 27px
+    }
+
+    .signin {
+      margin-bottom: 16px
+    }
+
+    .signin h2 {
+      color: var(--ink);
+      font-size: 1.05rem
+    }
+
+    .signin p,
+    .message {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: .9rem
+    }
+
+    .signin form {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px
+    }
+
+    .signin label {
+      display: grid;
+      gap: 5px;
+      flex: 1 1 190px;
+      font-size: .82rem;
+      font-weight: 700
+    }
+
+    .signin input {
+      min-width: 0;
+      border: 1px solid #b5c2b6;
+      background: white;
+      border-radius: 9px;
+      padding: 9px;
+      color: var(--ink)
+    }
+
+    .message {
+      color: #854321
+    }
+
+    .message:empty {
+      display: none
+    }
+
+    @media(max-width:690px) {
+      .lower {
+        grid-template-columns: 1fr
+      }
+
+      .wrap {
+        width: calc(100% - 28px)
+      }
+
+      .intro {
+        padding-top: 32px
+      }
+
+      .card,
+      .details .card {
+        padding: 15px
+      }
+
+      .primary {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .bed {
+        grid-column: 1/-1
+      }
+
+      .details {
+        gap: 8px
+      }
+
+      .details p {
+        font-size: 1.16rem
+      }
+
+      .topbar {
+        min-height: 65px
+      }
+
+      .actions .button {
+        font-size: .79rem;
+        padding: 8px 9px
+      }
+
+      .mark {
+        display: none
+      }
+    }
+
+    @media(max-width:355px) {
+      .details {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top">
+    <div class="wrap topbar">
+      <div class="brand"><span class="mark" aria-hidden="true">P</span>PawNest</div>
+      <nav class="actions" aria-label="Dashboard mode">
+        <button class="button ghost" id="demo" type="button">Demo mode</button>
+        <button class="button" id="connect" type="button" aria-controls="signin" aria-expanded="false">Connect
+          Firebase</button>
+        <button class="button" id="disconnect" type="button" hidden>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Resting area</h1>
+        <p>Bed occupancy, room conditions, and device activity.</p>
+      </div>
+      <div class="connection-tools">
+        <span class="status" id="firebaseStatus" role="status" data-tone="quiet" hidden>Connecting to Firebase</span>
+        <span class="status" id="status" role="status" data-tone="warn">Demo data</span>
+        <button class="button refresh-readings" id="refreshReadings" type="button" hidden>Refresh readings</button>
+      </div>
+    </div>
+
+    <section class="card signin" id="signin" hidden aria-labelledby="signin-title">
+      <h2 id="signin-title">Connect to PawNest</h2>
+      <p>Sign in with your dashboard viewer account.</p>
+      <form id="login">
+        <label>Email <input id="email" type="email" name="email" autocomplete="username" required></label>
+        <label>Password <input id="password" type="password" name="password" autocomplete="current-password"
+            required></label>
+        <button class="button" id="submit" type="submit">Sign in</button>
+      </form>
+    </section>
+    <p class="message" id="message" role="status"></p>
+
+    <section class="primary" aria-label="Current readings">
+      <article class="card">
+        <h2>Temperature</h2>
+        <p class="reading"><span id="temperature">-</span><span class="unit">&deg;C</span></p>
+      </article>
+      <article class="card">
+        <h2>Humidity</h2>
+        <p class="reading"><span id="humidity">-</span><span class="unit">% RH</span></p>
+      </article>
+      <article class="card bed">
+        <h2>Bed occupancy</h2>
+        <p class="reading" id="occupancy">-</p>
+        <p class="weight" id="weight">-</p>
+      </article>
+    </section>
+
+    <div class="lower">
+      <section class="card" aria-labelledby="trend-title">
+        <div class="panel-title">
+          <h2 id="trend-title">Temperature trend</h2><span>Current session</span>
+        </div>
+        <canvas id="chart" class="chart" aria-label="Temperature trend in degrees Celsius" role="img"></canvas>
+      </section>
+      <section class="card actuators" aria-labelledby="devices-title">
+        <div class="panel-title">
+          <h2 id="devices-title">Devices</h2><span id="controlStatus">Sign in to control</span>
+        </div>
+        <dl>
+          <div>
+            <dt>Ventilation fan</dt>
+            <dd><span class="pill" id="fan" data-tone="quiet">-</span></dd>
+          </div>
+          <div>
+            <dt>Bedside LED</dt>
+            <dd><span class="pill" id="led" data-tone="quiet">-</span></dd>
+          </div>
+        </dl>
+        <div class="controls">
+          <div class="control"><span class="control-label" id="fan-modes">Fan control</span>
+            <div class="control-buttons" role="group" aria-labelledby="fan-modes">
+              <button type="button" data-device="fan" data-mode="auto">Auto</button><button type="button"
+                data-device="fan" data-mode="on">On</button><button type="button" data-device="fan"
+                data-mode="off">Off</button>
+            </div>
+          </div>
+          <div class="control"><span class="control-label" id="led-modes">LED control</span>
+            <div class="control-buttons" role="group" aria-labelledby="led-modes">
+              <button type="button" data-device="led" data-mode="auto">Auto</button><button type="button"
+                data-device="led" data-mode="on">On</button><button type="button" data-device="led"
+                data-mode="off">Off</button>
+            </div>
+          </div>
+        </div>
+        <p class="control-note">Manual settings return to Auto after 60 seconds. The fan requires an occupied bed and
+          valid sensor data. The badges show the states reported by the Gateway.</p>
+      </section>
+    </div>
+
+    <section class="details" aria-label="Other sensor readings">
+      <article class="card">
+        <h3>Ambient light</h3>
+        <p id="lux">-</p>
+      </article>
+      <article class="card">
+        <h3>Motion</h3>
+        <p id="motion">-</p>
+      </article>
+      <article class="card">
+        <h3>Sound level</h3>
+        <p id="sound">-</p>
+      </article>
+    </section>
+    <footer class="foot"><span id="source">Simulated readings</span><span id="packet">Waiting for a reading</span>
+    </footer>
+  </main>
+
+  <script type="module">
+    // Paste the Web app config from Firebase Project settings here.
+    // Use the exact Realtime Database URL shown in the Firebase Data tab.
+    const firebaseConfig = {
+      apiKey: "PASTE_APIKEY",
+      authDomain: "PASTE_AUTHDOMAIN",
+      databaseURL: "PASTE_DATABASEURL",
+      projectId: "PASTE_PROJECTID",
+      storageBucket: "PASTE_STORAGEBUCKET",
+      messagingSenderId: "PASTE_MESSAGINGSENDERID",
+      appId: "PASTE_APPID",
+      measurementId: "PASTE_MEASUREMENTID"
+    };
+
+    const databasePath = "pawnest/gateway1/latest";
+    const controlPath = "pawnest/gateway1/control";
+    const manualDurationMs = 60000;
+    const controlButtons = Array.from(document.querySelectorAll("[data-device]"));
+    const staleAfterMs = 18000;
+    const fields = Object.fromEntries(Array.from(document.querySelectorAll("[id]"), el => [el.id, el]));
+    const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+    let mode = "demo";
+    let sdk;
+    let firebaseLoad;
+    let liveUid = null;
+    let stopRealtime = () => { };
+    let stopReadings = () => { };
+    let connected = false;
+    let readingError = "";
+    let latestReading = null;
+    let lastPacketAt = 0;
+    let confirmedLegacyFresh = false;
+    let lastRefreshAt = -Infinity;
+    let samples = [];
+    let demoReadings = 0;
+    let controls = {};
+    let controlsReadable = false;
+    let commandPending = false;
+    let serverTimeOffset = 0;
+    let serverTimeReady = false;
+
+    function chosenMode(device) {
+      const entry = controls[device];
+      const isCurrent = Number.isFinite(entry?.updatedAt) &&
+        Date.now() + serverTimeOffset - entry.updatedAt < manualDurationMs;
+      return isCurrent && ["on", "off"].includes(entry.mode) ? entry.mode : "auto";
+    }
+
+    function renderControls() {
+      const canSend = mode === "live" && connected && controlsReadable && serverTimeReady && !commandPending;
+      for (const button of controlButtons) {
+        button.disabled = !canSend;
+        button.setAttribute("aria-pressed", String(chosenMode(button.dataset.device) === button.dataset.mode));
+      }
+      fields.controlStatus.textContent = mode !== "live" ? "Sign in to control"
+        : !connected ? "Offline" : !controlsReadable || !serverTimeReady ? "Control unavailable"
+          : commandPending ? "Sending." : "Remote controls";
+    }
+
+    async function sendCommand(button) {
+      if (button.disabled || !sdk || mode !== "live") return;
+      commandPending = true;
+      renderControls();
+      fields.message.textContent = "";
+      try {
+        await sdk.dbApi.set(
+          sdk.dbApi.ref(sdk.db, controlPath + "/" + button.dataset.device),
+          { mode: button.dataset.mode, updatedAt: Math.round(Date.now() + serverTimeOffset) }
+        );
+      } catch (error) {
+        if (mode === "live") fields.message.textContent = "Command failed. Check Firebase write permission for this viewer.";
+      } finally {
+        commandPending = false;
+        renderControls();
+      }
+    }
+
+    function measurement(value, unit = "") {
+      return Number.isFinite(value) ? number.format(value) + unit : "-";
+    }
+
+    function setDevice(id, value) {
+      fields[id].textContent = typeof value === "boolean" ? (value ? "On" : "Off") : "-";
+      fields[id].dataset.tone = value === true ? "active" : "quiet";
+    }
+
+    function render(data = {}) {
+      fields.temperature.textContent = measurement(data.temperatureC);
+      fields.humidity.textContent = measurement(data.humidity);
+      fields.occupancy.textContent = typeof data.occupied === "boolean" ? (data.occupied ? "Occupied" : "Empty") : "-";
+      fields.weight.textContent = measurement(data.weightGrams, " g");
+      fields.lux.textContent = measurement(data.lux, " lux");
+      fields.motion.textContent = data.motion === 1 || data.motion === true ? "Detected" : data.motion === 0 || data.motion === false ? "Clear" : "-";
+      fields.sound.textContent = measurement(data.soundLevel);
+      setDevice("fan", data.fanOn);
+      setDevice("led", data.ledOn);
+      fields.packet.textContent = Number.isFinite(data.packetNumber) ? `Packet ${data.packetNumber}` : "Waiting for a reading";
+    }
+
+    function status(element, text, tone) {
+      if (element.textContent !== text) element.textContent = text;
+      element.dataset.tone = tone;
+    }
+
+    function uploadedAt(data) {
+      return Number.isFinite(data?.uploadedAt) && data.uploadedAt > 0
+        ? data.uploadedAt : null;
+    }
+
+    function refreshStatus() {
+      const gatewayStatus = fields.status;
+      fields.firebaseStatus.hidden = mode !== "live";
+      fields.refreshReadings.hidden = mode !== "live";
+      if (mode === "demo") return status(gatewayStatus, "Demo data", "warn");
+      if (mode === "signin") return status(gatewayStatus, "Sign in for live data", "quiet");
+
+      status(fields.firebaseStatus, connected ? "Firebase connected" : "Firebase reconnecting",
+        connected ? "active" : "warn");
+      if (readingError) return status(gatewayStatus, readingError, "warn");
+      if (!latestReading) return status(gatewayStatus, "Waiting for data", "quiet");
+
+      const timestamp = uploadedAt(latestReading);
+      if (timestamp !== null && !serverTimeReady)
+        return status(gatewayStatus, "Checking reading time", "quiet");
+
+      const ageMs = timestamp === null
+        ? Date.now() - lastPacketAt
+        : Date.now() + serverTimeOffset - timestamp;
+
+      if (ageMs >= staleAfterMs) return status(gatewayStatus, "Gateway readings stale", "warn");
+      if (timestamp === null && !confirmedLegacyFresh)
+        return status(gatewayStatus, "Waiting for a fresh upload", "quiet");
+
+      status(gatewayStatus, "Gateway readings fresh", "active");
+    }
+
+    function chart() {
+      const canvas = fields.chart;
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(ratio, ratio);
+      ctx.font = "12px 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#526458";
+      if (samples.length < 2) {
+        ctx.fillText("Waiting for more readings.", 5, 68);
+        return;
+      }
+      const low = Math.floor(Math.min(...samples));
+      const high = Math.max(low + 2, Math.ceil(Math.max(...samples)));
+      const y = value => 14 + (high - value) / (high - low) * (height - 30);
+      const x = index => 43 + index * (width - 52) / (samples.length - 1);
+      for (const value of [high, (high + low) / 2, low]) {
+        const lineY = y(value);
+        ctx.strokeStyle = "#dce1d6";
+        ctx.beginPath(); ctx.moveTo(41, lineY); ctx.lineTo(width - 5, lineY); ctx.stroke();
+        ctx.fillText(`${number.format(value)}&deg;C`, 2, lineY + 4);
+      }
+      ctx.strokeStyle = "#276347";
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      samples.forEach((value, index) => {
+        if (index === 0) ctx.moveTo(x(index), y(value));
+        else ctx.lineTo(x(index), y(value));
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#276347";
+      ctx.beginPath(); ctx.arc(x(samples.length - 1), y(samples.at(-1)), 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function record(data) {
+      if (!data || !Number.isFinite(data.packetNumber)) {
+        latestReading = null;
+        lastPacketAt = 0;
+        confirmedLegacyFresh = false;
+        samples = [];
+        render();
+        chart();
+        refreshStatus();
+        return;
+      }
+
+      const timestamp = uploadedAt(data);
+      const previousTimestamp = uploadedAt(latestReading);
+
+      // Older snapshots can be replayed from cache when a listener is reattached.
+      if (previousTimestamp !== null && (timestamp === null || timestamp < previousTimestamp))
+        return;
+
+      const isNew = !latestReading || (timestamp === null
+        ? data.packetNumber !== latestReading.packetNumber
+        : timestamp !== previousTimestamp);
+
+      if (isNew) {
+        confirmedLegacyFresh ||= timestamp === null && latestReading !== null;
+        lastPacketAt = Date.now();
+        latestReading = data;
+        render(data);
+        if (Number.isFinite(data.temperatureC)) {
+          samples.push(data.temperatureC);
+          if (samples.length > 24) samples.shift();
+          chart();
+        }
+      }
+      refreshStatus();
+    }
+
+    function showMode(next) {
+      mode = next;
+      fields.signin.hidden = mode !== "signin";
+      fields.connect.hidden = mode === "live";
+      fields.connect.setAttribute("aria-expanded", String(mode === "signin"));
+      fields.disconnect.hidden = mode !== "live";
+      fields.message.textContent = "";
+      fields.source.textContent = mode === "demo" ? "Simulated readings" : "ESP32 #1 via Firebase";
+      connected = false;
+      readingError = "";
+      controlsReadable = false;
+      serverTimeReady = false;
+      serverTimeOffset = 0;
+      controls = {};
+      commandPending = false;
+      lastRefreshAt = -Infinity;
+      record();
+      renderControls();
+    }
+
+    function makeDemoRecord() {
+      const step = demoReadings++;
+      const temperatureC = 27.7 + Math.sin(step / 3) * 1.25;
+      const occupied = step % 12 < 9;
+      const lux = step % 10 < 7 ? 122 + 13 * Math.cos(step) : 8;
+      return {
+        packetNumber: 100 + step, temperatureC, humidity: 56 + Math.cos(step / 2) * 4,
+        occupied, weightGrams: occupied ? 1200 + (step % 4) : 0, lux, motion: step % 7 === 0 ? 1 : 0,
+        soundLevel: step % 7 === 0 ? 195 : 76 + (step % 6), fanOn: occupied && temperatureC >= 28, ledOn: lux < 20
+      };
+    }
+
+    function demo() {
+      showMode("demo");
+      demoReadings = 0;
+      for (let i = 0; i < 10; i++) record(makeDemoRecord());
+    }
+
+    function firebaseConfigured() {
+      return [firebaseConfig.apiKey, firebaseConfig.authDomain, firebaseConfig.databaseURL,
+      firebaseConfig.projectId, firebaseConfig.appId].every(
+        value => typeof value === "string" && value && !value.startsWith("PASTE_")
+      ) && firebaseConfig.databaseURL.startsWith("https://");
+    }
+
+    function loadFirebase() {
+      if (firebaseLoad) return firebaseLoad;
+
+      firebaseLoad = (async () => {
+        if (!firebaseConfigured())
+          throw new Error("Add your Firebase Web app configuration and Realtime Database URL in the HTML first.");
+
+        const base = "https://www.gstatic.com/firebasejs/13.4.0/";
+        const [appApi, authApi, dbApi] = await Promise.all([
+          import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-database.js")
+        ]);
+        const app = appApi.getApps().length ? appApi.getApp() : appApi.initializeApp(firebaseConfig);
+        const auth = authApi.getAuth(app);
+        await authApi.setPersistence(auth, authApi.browserLocalPersistence);
+        sdk = { authApi, dbApi, auth, db: dbApi.getDatabase(app) };
+        authApi.onAuthStateChanged(auth, updateSession);
+        return sdk;
+      })().catch(error => {
+        firebaseLoad = undefined;
+        throw error;
+      });
+
+      return firebaseLoad;
+    }
+
+    function watchReadings() {
+      stopReadings();
+      readingError = "";
+      const { dbApi, db } = sdk;
+      let active = true;
+      const unsubscribe = dbApi.onValue(dbApi.ref(db, databasePath), snapshot => {
+        if (!active) return;
+        readingError = "";
+        record(snapshot.val());
+        refreshStatus();
+      }, error => {
+        if (!active) return;
+        readingError = error?.code === "PERMISSION_DENIED" || error?.code === "permission-denied"
+          ? "Read access denied" : "Readings unavailable";
+        refreshStatus();
+      });
+      stopReadings = () => {
+        active = false;
+        unsubscribe();
+      };
+      refreshStatus();
+    }
+
+    function watchFirebase({ dbApi, db }) {
+      let active = true;
+      const unsubscribe = [
+        dbApi.onValue(dbApi.ref(db, ".info/connected"), snapshot => {
+          if (!active) return;
+          connected = snapshot.val() === true;
+          refreshStatus();
+          renderControls();
+        }),
+        dbApi.onValue(dbApi.ref(db, ".info/serverTimeOffset"), snapshot => {
+          if (!active) return;
+          const offset = snapshot.val();
+          serverTimeReady = Number.isFinite(offset);
+          serverTimeOffset = serverTimeReady ? offset : 0;
+          refreshStatus();
+          renderControls();
+        }),
+        dbApi.onValue(dbApi.ref(db, controlPath), snapshot => {
+          if (!active) return;
+          controls = snapshot.val() || {};
+          controlsReadable = true;
+          renderControls();
+        }, () => {
+          if (!active) return;
+          controlsReadable = false;
+          renderControls();
+        })
+      ];
+
+      stopRealtime = () => {
+        active = false;
+        unsubscribe.forEach(stop => stop());
+        stopReadings();
+      };
+      watchReadings();
+    }
+
+    function updateSession(user) {
+      const uid = user?.uid ?? null;
+      if (uid === liveUid) return;
+
+      stopRealtime();
+      liveUid = uid;
+      if (user) {
+        showMode("live");
+        watchFirebase(sdk);
+      } else {
+        demo();
+      }
+    }
+
+    function refreshReadings() {
+      if (mode !== "live" || sdk?.auth.currentUser?.uid !== liveUid) return;
+      const now = Date.now();
+      if (now - lastRefreshAt < 750) return;
+
+      lastRefreshAt = now;
+      const { dbApi, db } = sdk;
+      if (!connected) {
+        dbApi.goOffline(db);
+        dbApi.goOnline(db);
+      }
+      // Reuse the session and keep connection and control subscriptions in place.
+      watchReadings();
+    }
+
+    fields.connect.addEventListener("click", () => {
+      if (mode === "signin") return demo();
+      showMode("signin");
+      fields.email.focus();
+    });
+
+    async function backToDemo() {
+      try {
+        if (sdk?.auth.currentUser) await sdk.authApi.signOut(sdk.auth);
+        demo();
+      } catch {
+        fields.message.textContent = "Sign-out failed. Try again or reload the page.";
+      }
+    }
+
+    fields.demo.addEventListener("click", backToDemo);
+    fields.disconnect.addEventListener("click", backToDemo);
+    fields.refreshReadings.addEventListener("click", refreshReadings);
+
+    fields.login.addEventListener("submit", async event => {
+      event.preventDefault();
+      fields.submit.disabled = true;
+      fields.demo.disabled = true;
+      fields.connect.disabled = true;
+      fields.message.textContent = "";
+      const email = fields.email.value.trim();
+      const password = fields.password.value;
+      fields.password.value = "";
+      try {
+        const firebase = await loadFirebase();
+        await firebase.authApi.signInWithEmailAndPassword(firebase.auth, email, password);
+      } catch (error) {
+        fields.message.textContent = error.code === "auth/network-request-failed"
+          ? "Could not reach Firebase. Check your internet connection."
+          : error.code === "auth/invalid-credential" || error.code === "auth/wrong-password" || error.code === "auth/user-not-found"
+            ? "Sign-in failed. Check the viewer email and password."
+            : error.message || "Could not connect to Firebase.";
+      } finally {
+        fields.submit.disabled = false;
+        fields.demo.disabled = false;
+        fields.connect.disabled = false;
+      }
+    });
+
+    window.addEventListener("resize", chart);
+    for (const button of controlButtons) button.addEventListener("click", () => sendCommand(button));
+    setInterval(() => {
+      refreshStatus();
+      renderControls();
+    }, 1000);
+    setInterval(() => { if (mode === "demo") record(makeDemoRecord()); }, 3000);
+    demo();
+    if (firebaseConfigured()) {
+      // An existing session can bring the page straight back to live readings.
+      loadFirebase().catch(() => { });
+    }
+  </script>
+</body>
+
+</html>
