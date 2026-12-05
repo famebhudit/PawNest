@@ -1,0 +1,13 @@
+.pio/
+.vscode/
+.ipynb_checkpoints/
+__pycache__/
+firebase_config.h
+wifi_local.h
+.env*
+.clasprc.json
+.clasp.json
+*serviceAccount*.json
+*history-export.json
+
+.vercel/
