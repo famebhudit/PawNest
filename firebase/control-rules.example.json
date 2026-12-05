@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "pawnest": {
+      "gateway1": {
+        "latest": {
+          ".read": "auth != null && auth.uid === 'DASHBOARD_UID'",
+          ".write": "auth != null && auth.uid === 'GATEWAY_UID'"
+        },
+        "control": {
+          ".read": "auth != null && (auth.uid === 'GATEWAY_UID' || auth.uid === 'DASHBOARD_UID')",
+          "$device": {
+            ".write": "auth != null && auth.uid === 'DASHBOARD_UID' && ($device === 'fan' || $device === 'led') && newData.exists()",
+            ".validate": "newData.hasChildren(['mode', 'updatedAt'])",
+            "mode": {
+              ".validate": "newData.val() === 'auto' || newData.val() === 'on' || newData.val() === 'off'"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= now - 2000 && newData.val() <= now + 2000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
