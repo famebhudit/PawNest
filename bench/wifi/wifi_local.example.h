@@ -1,0 +1,3 @@
+#pragma once
+#define WIFI_NAME "YOUR_HOTSPOT"
+#define WIFI_PASSWORD "YOUR_PASSWORD"
