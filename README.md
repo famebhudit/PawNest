@@ -13,4 +13,3 @@ ESP32 #2 measures temperature, humidity, light and sound and sends numbered UART
 
 Build each board from its own firmware directory using pio run. Flash the matching board using pio run -t upload. UART uses TX25 on #2 to RX26 on #1 and TX25 on #1 to RX26 on #2 for acknowledgements, with common ground. For the load-cell test, verify the empty bed and a known weight before relying on the stored calibration.
 
-See [upgrade wiring, firmware and acceptance tests](FIRMWARE-UPGRADE.md).
