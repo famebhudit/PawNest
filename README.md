@@ -1,5 +1,5 @@
 # PawNest
-ESP32 #2 measures temperature, humidity, light, sound and motion and sends numbered UART packets to ESP32 #1. The gateway measures weight, controls the fan and LED, and communicates with Firebase.
+ESP32 #2 measures temperature, humidity, light and sound and sends numbered UART packets to ESP32 #1. The gateway measures motion and weight, controls the fan and LED, and communicates with Firebase.
 
 | Directory | Contribution |
 |---|---|
@@ -9,6 +9,8 @@ ESP32 #2 measures temperature, humidity, light, sound and motion and sends numbe
 | firmware/gateway/ | ESP32 #1 PlatformIO project. Copy src/firebase_config.example.h to src/firebase_config.h and fill local credentials before building. Both boards use the supplied platformio.ini. |
 | dashboard/ | Vercel dashboard. Restore your Firebase web configuration in index.html; use dashboard as the deployment root. |
 | notifications/ | Gmail Apps Script and setup instructions. |
-| firebase/ | Earlier example rules. Supply current sanitized deployed rules for final history access, notifier queries, viewer permissions and controls. |
+| firebase/ | Example per-role rules. Merge with the deployed rules to retain existing authorized users. |
 
-Build each board from its own firmware directory using pio run. Flash the matching board using pio run -t upload. UART uses TX25 on #2 to RX26 on #1 and common ground. For the load-cell test, verify the empty bed and a known weight before relying on the stored calibration.
+Build each board from its own firmware directory using pio run. Flash the matching board using pio run -t upload. UART uses TX25 on #2 to RX26 on #1 and TX25 on #1 to RX26 on #2 for acknowledgements, with common ground. For the load-cell test, verify the empty bed and a known weight before relying on the stored calibration.
+
+See [upgrade wiring, firmware and acceptance tests](FIRMWARE-UPGRADE.md).
