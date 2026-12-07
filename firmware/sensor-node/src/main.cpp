@@ -11,7 +11,43 @@ bool lightSensorReady = false;
 
 constexpr int UART_RX_PIN = 26;
 constexpr int UART_TX_PIN = 25;
-constexpr int PIR_PIN = 27;
+uint32_t sessionId;
+char frame[120];
+unsigned attempts = 0;
+bool pending = false;
+unsigned long sentAt = 0;
+char ackLine[64];
+size_t ackSize = 0;
+
+void serviceAck(unsigned long sequence)
+{
+    while (Serial2.available()) {
+        char c = Serial2.read();
+        if (c == '\n') {
+            ackLine[ackSize] = 0;
+            unsigned long session, seq;
+            int used = 0;
+            if (pending && sscanf(ackLine, "A,%lu,%lu%n", &session, &seq, &used) == 2 &&
+                used == int(ackSize) && session == sessionId && seq == sequence)
+                pending = false;
+            ackSize = 0;
+        } else if (c != '\r') {
+            if (ackSize < sizeof(ackLine)-1) ackLine[ackSize++] = c;
+            else ackSize = 0;
+        }
+    }
+    if (pending && millis()-sentAt >= 200) {
+        if (attempts >= 4) {
+            Serial.printf("ACK timeout for %lu\n", sequence);
+            pending = false;
+        } else {
+            ++attempts;
+            Serial.printf("Retry %lu attempt %u\n", sequence, attempts);
+            Serial2.print(frame);
+            sentAt = millis();
+        }
+    }
+}
 constexpr int MIC_PIN = 34;
 constexpr int DHT_PIN = 33;
 
@@ -56,7 +92,7 @@ void setup()
     Serial.begin(115200);
     Serial2.begin(115200, SERIAL_8N1, UART_RX_PIN, UART_TX_PIN);
 
-    pinMode(PIR_PIN, INPUT);
+    sessionId = esp_random();
     analogReadResolution(12);
     dht.begin();
 
@@ -68,13 +104,12 @@ void setup()
         Serial.println("BH1750 initialization failed. Check SDA, SCL, and power.");
     }
 
-    Serial.println("PIR warming up. Wait 30 seconds.");
-    delay(30000);
     Serial.println("ESP32 #2 Sensor Node ready.");
 }
 
 void loop()
 {
+    serviceAck(packetNumber);
     const unsigned long now = millis();
 
     if (now - lastDhtReadMs >= DHT_INTERVAL_MS)
@@ -84,11 +119,10 @@ void loop()
         humidity = dht.readHumidity();
     }
 
-    if (now - lastPacketMs >= PACKET_INTERVAL_MS)
+    if (!pending && now - lastPacketMs >= PACKET_INTERVAL_MS)
     {
         lastPacketMs = now;
 
-        const int motion = digitalRead(PIR_PIN) == HIGH ? 1 : 0;
         const int soundLevel = readSoundLevel();
         ++packetNumber;
 
@@ -103,13 +137,12 @@ void loop()
             }
         }
 
-        Serial2.printf("%lu,%d,%d,%.1f,%.1f,%.1f\n",
-                       packetNumber, motion, soundLevel,
-                       temperatureC, humidity, lux);
-
-        Serial.printf("Sent packet: %lu,%d,%d,%.1f,%.1f,%.1f\n",
-                      packetNumber, motion, soundLevel,
-                      temperatureC, humidity, lux);
+        snprintf(frame, sizeof(frame), "D,%lu,%lu,%d,%.1f,%.1f,%.1f\n",
+                 (unsigned long)sessionId, packetNumber, soundLevel, temperatureC, humidity, lux);
+        Serial2.print(frame);
+        pending = true;
+        attempts = 1;
+        sentAt = millis();
     }
 
     delay(1);
